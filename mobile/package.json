@@ -1,0 +1,21 @@
+{
+  "name": "tdtt-mobile",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Bản Android chạy ngoại tuyến của trang ôn tập Tư duy tính toán",
+  "scripts": {
+    "build": "python ../tools/build_mobile.py",
+    "sync": "cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "8.6.0",
+    "@capacitor/core": "8.6.0",
+    "@capacitor/filesystem": "8.1.5",
+    "@capacitor/share": "8.0.3",
+    "@capacitor/app": "8.1.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.6.0",
+    "pyodide": "0.29.5"
+  }
+}

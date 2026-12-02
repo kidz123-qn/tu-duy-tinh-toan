@@ -1,0 +1,175 @@
+/* Nền tảng: đặt lại mặc định, chữ, lớp tiện ích và khung trang (thanh bên, thanh tab màn hình hẹp, vùng nội dung). */
+
+* { box-sizing: border-box; }
+
+html { color-scheme: light; scroll-padding-top: 64px; }   /* phần tử được đưa vào tầm nhìn không chui dưới thanh tab dính ở mép trên */
+html[data-theme="dark"] { color-scheme: dark; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 400 var(--fs-sm)/1.6 var(--sans);
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+h1, h2, h3, h4 { margin: 0; line-height: 1.25; text-wrap: balance; font-weight: 700; }
+h1 { font-size: var(--fs-xl); letter-spacing: -.02em; }
+h2 { font-size: var(--fs-lg); letter-spacing: -.01em; }
+h3 { font-size: var(--fs-md); font-weight: 600; }
+b, strong { font-weight: 600; }
+p { margin: .5em 0; }
+a { color: var(--accent); text-decoration: none; }
+/* Mọi kiểu :hover đều nằm trong @media (hover: hover): trên màn hình cảm ứng, chạm xong không để lại trạng thái "đang rê". */
+@media (hover: hover) { a:hover { text-decoration: underline; } }
+code, pre, kbd { font-family: var(--mono); font-variant-ligatures: none; }
+button { font: inherit; color: inherit; }
+a, button, summary, label { touch-action: manipulation; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.muted { color: var(--muted); }
+.small { font-size: var(--fs-xs); }
+.grow { flex: 1; min-width: 0; }
+.spacer { flex: 1; }
+.ok-text { color: var(--ok); }
+.bad-text { color: var(--bad); }
+.warn-text { color: var(--warn); }
+.icon { flex: none; vertical-align: -3px; }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+
+/* ---- Khung trang kiểu IDE ----
+   Màn hình rộng: [thanh biểu tượng | cây lộ trình | nội dung], thanh trạng thái dưới đáy.
+   Màn hình hẹp (views.css): thanh biểu tượng thành thanh tab dưới đáy, cây lộ trình và thanh trạng thái ẩn. */
+
+#app { display: flex; min-height: 100vh; padding-bottom: var(--status); }
+.mono, .lbl { font-family: var(--mono); font-variant-ligatures: none; }
+/* Nhãn nhỏ của khung IDE: chữ đơn cách, viết thường (không in hoa). */
+.lbl { color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: .01em; }
+
+/* Nút "Tới nội dung chính": chỉ hiện khi đi bằng phím Tab. */
+.skip {
+  position: fixed; left: 12px; top: 12px; z-index: 100; padding: 8px 14px; border: 0; border-radius: var(--r-md);
+  background: var(--ink); color: var(--ink-fg); font-weight: 600; cursor: pointer; transform: translateY(-200%); opacity: 0;
+}
+.skip:focus-visible { transform: none; opacity: 1; }
+
+.side {
+  width: var(--side);
+  flex: none;
+  position: sticky;
+  top: 0;
+  height: calc(100vh - var(--status));
+  display: flex;
+  background: var(--chrome);
+  border-right: 1px solid var(--line);
+}
+
+/* Thanh biểu tượng: mỗi mục một biểu tượng, tên hiện khi rê chuột (title) và cho trình đọc màn hình. */
+.act {
+  width: var(--act); flex: none; display: flex; flex-direction: column; align-items: center; gap: 8px;
+  padding: 10px 0; border-right: 1px solid var(--line);
+}
+.brand { display: flex; align-items: center; gap: 10px; color: var(--fg); }
+@media (hover: hover) { .brand:hover { text-decoration: none; } }
+/* Dấu hiệu của trang mang hai màu của Python: nền xanh, chữ vàng. */
+.brand-mark {
+  width: 36px; height: 36px; flex: none; border-radius: var(--r-md); display: grid; place-items: center;
+  background: #306998; color: #ffd43b; font: 700 14px/1 var(--mono); letter-spacing: .02em;
+}
+.brand-text { display: none; }
+
+#nav { display: flex; flex-direction: column; gap: 4px; flex: 1; min-height: 0; overflow-y: auto; width: 100%; align-items: center; }
+.nav-group { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; }
+.nav-group + .nav-group { margin-top: 6px; padding-top: 10px; border-top: 1px solid var(--line); width: 32px; }
+.nav-group-label { display: none; }
+.nav-item {
+  position: relative; display: flex; align-items: center; justify-content: center; gap: 10px; width: 44px; min-height: 44px; padding: 0;
+  border: 0; border-radius: var(--r-md); background: none; color: var(--muted); font-weight: 500; cursor: pointer;
+}
+.nav-item .icon { width: 21px; height: 21px; }
+.nav-label { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (hover: hover) { .nav-item:hover { background: var(--panel-2); color: var(--fg); text-decoration: none; } }
+/* Mục đang mở: vạch vàng ở mép trái, cùng nghĩa "bạn đang ở đây" với ngày hôm nay trên lộ trình. */
+.nav-item.on { background: var(--panel-2); color: var(--fg); }
+.nav-item.on::before { content: ""; position: absolute; left: -6px; top: 10px; bottom: 10px; width: 3px; border-radius: 2px; background: var(--hi); }
+.nav-more { display: none; }   /* nút "Thêm" chỉ có trên thanh tab của màn hình hẹp */
+.badge {
+  flex: none; min-width: 22px; padding: 0 7px; border-radius: 11px; text-align: center;
+  background: var(--warn-soft); color: var(--warn); font: 700 12px/22px var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+#nav .badge { position: absolute; top: 1px; right: 0; min-width: 17px; padding: 0 4px; font-size: 10.5px; line-height: 17px; background: var(--warn); color: var(--bg); }
+.side-tools { display: flex; flex-direction: column; gap: 2px; }
+
+/* Cây lộ trình: mỗi ngày học là một "tệp" trong thư mục giai đoạn. */
+.tree { width: var(--tree); flex: none; min-width: 0; overflow-y: auto; padding: 14px 0 18px; font-size: 13px; }
+.tree-head { display: flex; align-items: center; justify-content: space-between; padding: 0 14px 8px 16px; }
+.tree-phase > summary {
+  display: flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 14px 0 12px; cursor: pointer; list-style: none;
+  font: 600 12.5px/1 var(--mono); color: var(--fg);
+}
+.tree-phase > summary::-webkit-details-marker { display: none; }
+.tree-phase > summary .icon { color: var(--muted); transition: transform var(--dur-fast) var(--ease-out); }
+.tree-phase[open] > summary .icon { transform: rotate(90deg); }
+.tree-phase > summary .tree-tag { margin-left: auto; }
+.tree-item {
+  position: relative; display: flex; align-items: center; gap: 8px; min-height: 30px; padding: 0 12px 0 28px; color: var(--muted);
+}
+@media (hover: hover) { .tree-item:hover { background: var(--panel-2); color: var(--fg); text-decoration: none; } }
+.tree-mark { width: 12px; flex: none; text-align: center; font: 600 12px/1 var(--mono); }
+.tree-n { flex: none; font: 500 12px/1 var(--mono); font-variant-numeric: tabular-nums; }
+.tree-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tree-item.done { color: var(--fg); }
+.tree-item.done .tree-mark { color: var(--ok); }
+.tree-item.started .tree-mark { color: var(--warn); }
+.tree-item.cur { color: var(--fg); font-weight: 600; }
+.tree-item.cur .tree-mark { color: var(--hi-text); }
+/* Ngày đang xem: nền nhạt và vạch vàng, giống tệp đang mở trong IDE. */
+.tree-item.at { background: var(--panel-2); color: var(--fg); box-shadow: inset 2px 0 0 var(--hi); }
+.tree-tag {
+  flex: none; padding: 1px 6px; border-radius: var(--r-sm); border: 1px solid var(--line-strong);
+  font: 600 10.5px/1.5 var(--mono); color: var(--muted); white-space: nowrap;
+}
+.tree-tag.head { background: var(--hi); border-color: var(--hi); color: var(--hi-fg); }
+.tree-tag.exam { border-color: var(--warn); color: var(--warn); }
+
+/* Thu gọn: ẩn cây lộ trình, chỉ còn thanh biểu tượng (nhường chỗ cho trang code). */
+@media (min-width: 861px) {
+  :root[data-side="mini"] { --side: var(--act); }
+  :root[data-side="mini"] .tree { display: none; }
+  :root[data-side="mini"] .act { border-right: 0; }
+}
+
+/* Thanh trạng thái dưới đáy: Python, chuỗi ngày, ngày đang học, câu đến hạn, kỳ thi. */
+.statusbar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 25; height: var(--status); display: flex; align-items: center; gap: 2px;
+  padding: 0 8px; background: var(--chrome); border-top: 1px solid var(--line); font: 500 11.5px/1 var(--mono); color: var(--muted);
+}
+.sb-item { display: inline-flex; align-items: center; gap: 6px; height: 100%; padding: 0 8px; white-space: nowrap; color: inherit; }
+.sb-item:empty { display: none; }
+a.sb-item { color: var(--muted); }
+@media (hover: hover) { a.sb-item:hover { background: var(--panel-2); color: var(--fg); text-decoration: none; } }
+.sb-run i { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); }
+.sb-exam { margin-left: auto; }
+.sb-exam b { color: var(--hi-text); font-weight: 700; }
+.side-streak .icon { width: 13px; height: 13px; }
+.side-streak:not(.none) .icon { color: var(--warn); }
+.side-streak b { color: var(--fg); font-variant-numeric: tabular-nums; }
+.side-streak .streak-word { white-space: pre; }
+
+#main { flex: 1; min-width: 0; outline: none; }
+.page { max-width: 960px; margin: 0 auto; padding: 30px 32px 64px; display: flex; flex-direction: column; gap: 16px; }
+.page.wide { max-width: 1320px; }
+
+.page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 4px; }
+.page-head p { margin: 4px 0 0; max-width: 70ch; }
+
+/* Khung xương lúc đang tải nội dung: các khối xám có dáng của trang Hôm nay. */
+.boot { pointer-events: none; }
+.sk { border-radius: var(--r-md); background: var(--panel-2); }
+.sk-title { width: 170px; height: 30px; }
+.sk-line { width: min(400px, 80%); height: 16px; }
+.sk-track { height: 14px; margin: 26px 0 30px; border-radius: 999px; }
+.sk-block { max-width: 740px; height: 340px; border-radius: var(--r-lg); }

@@ -1,0 +1,38 @@
+# Tiến độ và dữ liệu cá nhân (tiến độ học, mã phiên, nhật ký, bản sao hằng ngày)
+data/
+
+# Bản sao lưu giao diện và nội dung (zip, ảnh trước/sau)
+backups/
+
+# Bản chép dở của thư mục project
+New folder/
+
+# Python
+__pycache__/
+*.pyc
+
+# Ảnh chụp của bộ kiểm thử giao diện
+tools/ui/out/
+
+# Bản Android: thư viện tải về, thư mục web được dựng, tệp build, APK
+mobile/node_modules/
+mobile/www/
+mobile/dist/
+mobile/android/.gradle/
+mobile/android/build/
+mobile/android/app/build/
+mobile/android/local.properties
+mobile/android/app/src/main/assets/public/
+mobile/android/app/src/main/assets/capacitor.config.json
+mobile/android/app/src/main/assets/capacitor.plugins.json
+mobile/android/capacitor-cordova-android-plugins/build/
+*.apk
+*.keystore
+*.jks
+
+# Hệ điều hành và trình soạn
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

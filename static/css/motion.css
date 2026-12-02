@@ -1,0 +1,86 @@
+/* Chuyển động. Mọi thời lượng và đường cong lấy từ tokens.css.
+   Mức chuyển động nằm ở thuộc tính data-motion trên <html> (xem static/js/motion.js):
+     full    đầy đủ
+     reduce  nhẹ: giữ đổi màu và độ mờ, bỏ dịch chuyển và co giãn
+     off     tắt hẳn
+   Quy ước:
+   - Chỉ chuyển động transform và opacity (ngoại lệ duy nhất: chiều cao của mục gập).
+   - Phần dịch chuyển/co giãn luôn đặt trong [data-motion="full"]; phần đổi độ mờ dùng chung cho full và reduce.
+   - Thao tác bằng bàn phím thì tức thì: JS bỏ qua hiệu ứng khi sự kiện đến từ phím.
+   - Rời đi nhanh hơn xuất hiện. */
+
+/* ---- Phản hồi khi nhấn: mọi thứ bấm được lún nhẹ xuống ---- */
+
+.btn, .pill, .ghost-btn, .icon-btn, .q-dot, .opt, .pomo-play, .nav-item {
+  transition: transform var(--dur-press) var(--ease-out), background-color var(--dur-fast) ease, border-color var(--dur-fast) ease, color var(--dur-fast) ease;
+}
+:root[data-motion="full"] :is(.btn, .pill, .ghost-btn, .icon-btn, .q-dot, .pomo-play):active:not(:disabled) { transform: scale(.97); }
+
+/* ---- Mục gập (details): mở ra thì nội dung hiện dần và đẩy phần dưới xuống ----
+   Chiều cao là ngoại lệ được phép vì không có cách nào khác; giữ ngắn (220ms) vì mỗi khung hình phải tính lại bố cục. */
+
+:root { interpolate-size: allow-keywords; }   /* cho phép chuyển chiều cao tới auto */
+
+details::details-content {
+  opacity: 0;
+  transition: opacity var(--dur-base) var(--ease-out), content-visibility var(--dur-base) allow-discrete;
+}
+details[open]::details-content { opacity: 1; }
+:root[data-motion="full"] details::details-content {
+  block-size: 0; overflow: clip; overflow-clip-margin: 8px;
+  transition: block-size var(--dur-base) var(--ease-out), opacity var(--dur-base) var(--ease-out), content-visibility var(--dur-base) allow-discrete;
+}
+:root[data-motion="full"] details[open]::details-content { block-size: auto; }
+:root[data-motion="full"] details > summary::after { transition: transform var(--dur-fast) var(--ease-out); }
+/* Mở bằng phím (motion.js gắn data-instant) và các danh sách dài của Luyện rồng: tức thì. */
+details[data-instant]::details-content, .rong-part::details-content { transition: none !important; }
+
+/* ---- Thông báo ngắn: đi lên từ đáy và rời đi cũng về đáy ---- */
+
+.toast { transition: opacity var(--dur-slow) ease, transform var(--dur-slow) ease; }
+@starting-style { .toast { opacity: 0; } }
+.toast.leaving { opacity: 0; transition-duration: var(--dur-base); }
+@starting-style { :root[data-motion="full"] .toast { transform: translateY(100%); } }
+:root[data-motion="full"] .toast.leaving { transform: translateY(100%); }
+
+/* ---- Hộp thoại: nền mờ dần, hộp nở nhẹ từ giữa (hộp thoại không gắn với nút nào nên gốc ở tâm) ---- */
+
+.modal-back { transition: opacity var(--dur-base) var(--ease-out); }
+.modal { transition: transform var(--dur-base) var(--ease-out); }
+@starting-style { .modal-back { opacity: 0; } }
+.modal-back.leaving { opacity: 0; transition-duration: var(--dur-fast); }
+@starting-style { :root[data-motion="full"] .modal { transform: scale(.96); } }
+:root[data-motion="full"] .modal-back.leaving .modal { transform: scale(.97); transition-duration: var(--dur-fast); }
+
+/* ---- Bảng "Thêm" (màn hình hẹp): trượt lên từ đáy, rời đi cũng về đáy ---- */
+
+.sheet-back { transition: opacity var(--dur-base) var(--ease-out); }
+@starting-style { .sheet-back { opacity: 0; } }
+.sheet-back.leaving { opacity: 0; }
+:root[data-motion="full"] .sheet { transition: transform var(--dur-slow) var(--ease-drawer); }
+@starting-style { :root[data-motion="full"] .sheet { transform: translateY(100%); } }
+:root[data-motion="full"] .sheet-back.leaving .sheet { transform: translateY(100%); transition-duration: var(--dur-base); }
+
+/* ---- Đổi trang và đổi nền (View Transitions): ảnh cũ của cả trang mờ đi trong lúc ảnh mới hiện ra ----
+   Chỉ đổi độ mờ nên dùng chung cho mức đầy đủ và mức giảm. Phần giống hệt nhau trước và sau (thanh bên, đồng hồ)
+   trông như đứng yên. Kiểu chuyển nằm ở data-vt trên <html> (motion.js đặt): "page" ngắn, "theme" dài hơn một chút. */
+
+:root[data-vt="theme"] { --vt: var(--dur-base); }
+::view-transition-group(root), ::view-transition-old(root), ::view-transition-new(root) { animation-duration: var(--vt, var(--dur-page)); animation-timing-function: var(--ease-out); }
+::view-transition { pointer-events: none; }   /* không chặn thao tác trong lúc đang chuyển */
+
+/* ---- Khung xương lúc tải: nhịp sáng tối chậm; chỉ ở mức đầy đủ ---- */
+
+:root[data-motion="full"] .sk { animation: sk-pulse var(--dur-pulse) var(--ease-in-out) infinite alternate; }
+@keyframes sk-pulse { to { opacity: .5; } }
+
+/* ---- Mức nhẹ: dừng các vòng lặp trang trí ---- */
+
+:root[data-motion="reduce"] .pomo.running .pomo-dot { animation: none; }
+
+/* ---- Tắt hẳn ---- */
+
+:root[data-motion="off"] *,
+:root[data-motion="off"] *::before,
+:root[data-motion="off"] *::after,
+:root[data-motion="off"] ::details-content { transition: none !important; animation: none !important; }

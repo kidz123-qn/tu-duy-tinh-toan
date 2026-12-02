@@ -1,0 +1,33 @@
+/* Chỉ có trong bản Android (tools/build_mobile.py chèn sau các tệp CSS chính).
+
+   App vẽ tràn dưới thanh trạng thái (edge-to-edge). WebView báo chiều cao các thanh hệ thống qua
+   env(safe-area-inset-*); trên WebView cũ các giá trị này là 0 vì Capacitor đã tự chừa chỗ, nên các
+   quy tắc dưới đây đúng ở cả hai trường hợp. */
+
+:root { --sat: env(safe-area-inset-top, 0px); }
+
+/* Dải nền che phần nằm dưới thanh trạng thái, để nội dung cuộn qua không lẫn với giờ và pin. */
+body::before {
+  content: ""; position: fixed; inset: 0 0 auto 0; height: var(--sat); z-index: 35;
+  background: var(--bg); pointer-events: none;
+}
+
+#app { padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
+.page { padding-top: calc(58px + var(--sat)); }
+.pomo { top: calc(12px + var(--sat)); }
+.skip { top: calc(12px + var(--sat)); }
+.tabs { top: var(--sat); }
+.exam-bar { top: calc(8px + var(--sat)); }
+.ex-right { top: calc(56px + var(--sat)); }
+.side { padding-top: calc(18px + var(--sat)); }
+html { scroll-padding-top: calc(64px + var(--sat)); }
+
+@media (max-width: 860px) {
+  .page { padding-top: calc(56px + var(--sat)); }
+  .pomo { top: calc(9px + var(--sat)); }
+  .exam-bar { top: calc(4px + var(--sat)); }
+  .side { padding-top: 0; }
+}
+
+/* Trong app không có thanh địa chỉ: chạm giữ chữ không mở bảng chọn của trình duyệt trên nút. */
+.btn, .icon-btn, .nav-item, .pill, .ed-key { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }

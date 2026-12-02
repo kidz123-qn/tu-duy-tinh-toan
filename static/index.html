@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="tdtt-token" content="__TOKEN__">
+  <meta name="theme-color" content="#0e131b">
+  <title>Tư duy tính toán — Ôn tập mỗi ngày</title>
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+  <link rel="preload" href="/static/fonts/BeVietnamPro-Regular.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="/static/fonts/BeVietnamPro-SemiBold.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="/static/fonts/JetBrainsMono-Variable.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="/static/css/tokens.css">
+  <link rel="stylesheet" href="/static/css/base.css">
+  <link rel="stylesheet" href="/static/css/components.css">
+  <link rel="stylesheet" href="/static/css/views.css">
+  <link rel="stylesheet" href="/static/css/motion.css">
+  <script>
+    // Đặt nền sáng/tối, mức chuyển động và trạng thái thanh bên trước khi vẽ để không bị nháy.
+    (function () {
+      var root = document.documentElement;
+      function saved(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
+      // Nền tối là mặc định (phong cách IDE); người học chọn nền sáng thì nhớ lựa chọn đó.
+      var t = saved("tdtt-theme");
+      if (t !== "light" && t !== "dark") t = "dark";
+      root.dataset.theme = t;
+      // Màu thanh của trình duyệt khớp với nền trang (cùng giá trị với --bg trong tokens.css).
+      document.querySelector('meta[name="theme-color"]').content = t === "dark" ? "#0e131b" : "#f4f6f9";
+      // Mức chuyển động: người học chọn (full / reduce / off), chưa chọn thì theo hệ điều hành.
+      var m = saved("tdtt-motion");
+      if (m !== "full" && m !== "reduce" && m !== "off") {
+        m = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "reduce" : "full";
+      }
+      root.dataset.motion = m;
+      // Thanh bên: đầy đủ (full) hoặc thu gọn chỉ còn biểu tượng (mini).
+      root.dataset.side = saved("tdtt-side") === "mini" ? "mini" : "full";
+    })();
+  </script>
+</head>
+<body>
+  <button id="skip-btn" class="skip" type="button">Tới nội dung chính</button>
+  <div id="app">
+    <!-- Khung kiểu IDE: thanh biểu tượng (điều hướng) + cây lộ trình. Màn hình hẹp: thanh tab dưới đáy. -->
+    <aside class="side">
+      <div class="act">
+        <a class="brand" href="#/" title="Tư duy tính toán: về trang Hôm nay">
+          <span class="brand-mark" translate="no">TD</span>
+          <span class="brand-text"><b>Tư duy tính toán</b><small translate="no">UET.COM1050, Python</small></span>
+        </a>
+        <nav id="nav" aria-label="Điều hướng chính"></nav>
+        <div class="side-tools">
+          <button id="prefs-btn" class="icon-btn" type="button" aria-haspopup="dialog" aria-expanded="false"></button>
+          <button id="theme-btn" class="icon-btn" type="button"></button>
+          <button id="side-btn" class="icon-btn" type="button"></button>
+        </div>
+      </div>
+      <nav id="tree" class="tree" aria-label="Lộ trình 28 ngày"></nav>
+    </aside>
+    <main id="main" tabindex="-1">
+      <!-- Khung xương hiện trong lúc tải nội dung (khoảng 3 MB), có dáng của trang Hôm nay. -->
+      <div class="page home boot" aria-busy="true">
+        <span class="sr-only">Đang tải nội dung…</span>
+        <div class="sk sk-title"></div>
+        <div class="sk sk-line"></div>
+        <div class="sk sk-track"></div>
+        <div class="sk sk-block"></div>
+      </div>
+    </main>
+  </div>
+  <footer id="statusbar" class="statusbar" translate="no">
+    <span class="sb-item sb-run"></span>
+    <span id="side-streak" class="side-streak sb-item"></span>
+    <span class="sb-item sb-day"></span>
+    <a class="sb-item sb-due" href="#/review"></a>
+    <span class="sb-item sb-exam"></span>
+  </footer>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <div id="modal-root"></div>
+  <script type="module" src="/static/js/app.js"></script>
+</body>
+</html>

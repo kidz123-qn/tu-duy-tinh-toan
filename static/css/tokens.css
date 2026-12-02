@@ -1,0 +1,119 @@
+/* Trang ôn tập Tư duy tính toán. Không dùng thư viện ngoài; phông chữ nằm trong static/fonts để chạy được khi không có mạng. */
+/* Biến thiết kế: màu, chữ, bo góc, bóng, chuyển động. Mọi tệp CSS khác chỉ dùng các biến ở đây. */
+/* Phong cách "IDE": khung trang như một trình soạn code (thanh biểu tượng, cây lộ trình, tab tệp, thanh trạng thái),
+   nền tối là mặc định. Xem DESIGN.md. */
+
+/* Be Vietnam Pro (giấy phép OFL, static/fonts/OFL.txt): phông vẽ riêng cho dấu tiếng Việt, dùng cho chữ để đọc. */
+@font-face { font-family: "Be Vietnam Pro"; font-weight: 400; font-style: normal; font-display: swap; src: url("/static/fonts/BeVietnamPro-Regular.ttf") format("truetype"); }
+@font-face { font-family: "Be Vietnam Pro"; font-weight: 500; font-style: normal; font-display: swap; src: url("/static/fonts/BeVietnamPro-Medium.ttf") format("truetype"); }
+@font-face { font-family: "Be Vietnam Pro"; font-weight: 600; font-style: normal; font-display: swap; src: url("/static/fonts/BeVietnamPro-SemiBold.ttf") format("truetype"); }
+@font-face { font-family: "Be Vietnam Pro"; font-weight: 700; font-style: normal; font-display: swap; src: url("/static/fonts/BeVietnamPro-Bold.ttf") format("truetype"); }
+/* JetBrains Mono (giấy phép OFL, static/fonts/OFL-JetBrainsMono.txt): code và khung IDE. Một tệp biến thiên cho mọi độ đậm. */
+@font-face { font-family: "JetBrains Mono"; font-weight: 100 800; font-style: normal; font-display: swap; src: url("/static/fonts/JetBrainsMono-Variable.ttf") format("truetype"); }
+
+:root {
+  /* Nền sáng: kiểu theme sáng của một IDE. */
+  --bg: #f4f6f9;
+  --panel: #ffffff;
+  --panel-2: #eef1f6;
+  --line: #d8dee8;
+  --line-strong: #bcc5d3;
+  --fg: #172030;
+  --muted: #536074;
+  --ink: #12844a;           /* nút chính = nút "chạy": màu xanh lá */
+  --ink-fg: #ffffff;
+  --accent: #1a5fbd;        /* liên kết, lựa chọn đang bật, viền focus */
+  --accent-fg: #ffffff;
+  --accent-soft: #e3eefb;
+  --hi: #ffd43b;            /* vàng Python: chỉ một nghĩa, "bạn đang ở đây" */
+  --hi-fg: #1a1400;
+  --hi-text: #7d5c00;       /* vàng dùng làm màu chữ trên nền sáng (vàng thuần không đủ tương phản) */
+  --hi-soft: #fff5cc;
+  --ok: #0f7440;            /* chạy được, đạt */
+  --ok-soft: #e0f3e8;
+  --bad: #b83333;
+  --bad-soft: #fbe9e9;
+  --warn: #975207;
+  --warn-soft: #fdf0dc;
+  --on-ok: #ffffff;           /* chữ đặt trên nền --ok / --bad */
+  --on-bad: #ffffff;
+  --code-bg: #fbfcfe;
+  --chrome: #eaeef4;          /* thanh biểu tượng, cây lộ trình, thanh trạng thái */
+  /* Thang một màu cho lượng (lịch hoạt động kiểu "commit"): càng đậm là càng nhiều. */
+  --heat-0: #e3e8ef;
+  --heat-1: #c6ebd5; --heat-1-fg: #172030;
+  --heat-2: #5fc38a; --heat-2-fg: #0b1a10;
+  --heat-3: #12844a; --heat-3-fg: #ffffff;
+  --t-k: #7a3fb8; --t-s: #2f7d1f; --t-n: #a8520c; --t-c: #5f6c80; --t-u: #1d5fb3; --t-f: #a8520c; --t-b: #a8520c;
+
+  /* Chữ: thang cỡ 13 / 15 / 17 / 20 / 26 / 34. Chữ đơn cách cho code và khung IDE (nhãn, số liệu, tab, thanh trạng thái). */
+  --sans: "Be Vietnam Pro", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --mono: "JetBrains Mono", "Cascadia Code", "Cascadia Mono", Consolas, "DejaVu Sans Mono", monospace;
+  --fs-xs: 13px;
+  --fs-sm: 15px;
+  --fs-md: 17px;
+  --fs-lg: 20px;
+  --fs-xl: 26px;
+  --fs-2xl: 34px;
+
+  /* Bo góc theo cấp: chip và ô nhỏ / nút và ô nhập / khối lớn. Góc nhỏ hơn bản cũ cho dáng công cụ. */
+  --r-sm: 5px;
+  --r-md: 8px;
+  --r-lg: 10px;
+  --radius: var(--r-lg);
+
+  --shadow: none;
+  --shadow-float: 0 1px 2px rgba(17, 26, 46, .08), 0 10px 30px rgba(17, 26, 46, .14);
+
+  --act: 56px;              /* thanh biểu tượng */
+  --tree: 264px;            /* cây lộ trình */
+  --side: calc(var(--act) + var(--tree));
+  --status: 28px;           /* thanh trạng thái dưới đáy */
+
+  /* Chuyển động: mọi hiệu ứng chỉ dùng các đường cong và thời lượng này. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);       /* xuất hiện, biến mất, phản hồi thao tác */
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);   /* phần tử di chuyển trên màn hình */
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);    /* bảng trượt lên từ đáy (màn hình hẹp) */
+  --dur-press: 120ms;
+  --dur-page: 140ms;        /* mờ chuyển khi đổi trang: đủ ngắn để không thấy phải chờ */
+  --dur-fast: 160ms;
+  --dur-base: 220ms;
+  --dur-slow: 320ms;
+  --dur-pulse: 1100ms;      /* một nhịp của khung xương lúc tải */
+}
+
+/* Nền tối (mặc định): xanh than, chữ sáng; xanh lá = chạy/đạt, vàng = bạn đang ở đây. */
+:root[data-theme="dark"] {
+  --bg: #0e131b;
+  --panel: #131a24;
+  --panel-2: #19212e;
+  --line: #253041;
+  --line-strong: #364459;
+  --fg: #e4eaf3;
+  --muted: #93a0b5;
+  --ink: #3ccf7b;
+  --ink-fg: #06150c;
+  --accent: #6aa8ff;
+  --accent-fg: #0b1220;
+  --accent-soft: #172a45;
+  --hi: #ffd43b;
+  --hi-fg: #1a1400;
+  --hi-text: #ffd43b;
+  --hi-soft: #3a3210;
+  --ok: #3ccf7b;
+  --ok-soft: #12301f;
+  --bad: #ff7a7a;
+  --bad-soft: #3a1b1c;
+  --warn: #f2a65a;
+  --warn-soft: #3a2a14;
+  --on-ok: #06150c;
+  --on-bad: #1a0505;
+  --code-bg: #0a0f16;
+  --chrome: #10161f;
+  --heat-0: #19212e;
+  --heat-1: #164a33; --heat-1-fg: #e4eaf3;
+  --heat-2: #1f7a4f; --heat-2-fg: #ffffff;
+  --heat-3: #3ccf7b; --heat-3-fg: #06150c;
+  --shadow-float: 0 1px 2px rgba(0, 0, 0, .4), 0 12px 32px rgba(0, 0, 0, .5);
+  --t-k: #c792ea; --t-s: #a5e07a; --t-n: #f7a76c; --t-c: #7f8ea6; --t-u: #82b8ff; --t-f: #f7a76c; --t-b: #f7a76c;
+}
